@@ -1,0 +1,16 @@
+{
+  "name": "DriveLog",
+  "short_name": "DriveLog",
+  "description": "Log a service, a charge or an expense in seconds, track cost per 100 km (or per kWh), and get an AI prediction of your next service cost from your own history. Bring your own Gemini key: requests go directly from your browser to the provider. All data stays on your device. No servers, no accounts, no telemetry.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f8fb",
+  "theme_color": "#0d9488",
+  "orientation": "any",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon-44.svg", "sizes": "44x44", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
