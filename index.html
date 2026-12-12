@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Log a service, a charge or an expense in seconds, track cost per 100 km (or per kWh), and get an AI prediction of your next service cost from your own history. Bring your own Gemini key: requests go directly from your browser to the provider. All data stays on your device. No servers, no accounts, no telemetry." />
+  <title>DriveLog — Local-first vehicle maintenance & charging log with AI service prediction</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-44.svg" alt="" width="28" height="28" />
+      <div>
+        <h1>DriveLog</h1>
+        <p class="tagline">Local-first vehicle maintenance & charging log with AI service prediction</p>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+
+  <main id="module-mount"></main>
+
+  <footer>
+    <p class="muted">DriveLog — Local-first vehicle maintenance & charging log with AI service prediction. All data stays on your device.</p>
+  </footer>
+
+  <script>window.PRODUCT_CONFIG = {
+  "name": "DriveLog",
+  "modules": [
+    "db",
+    "stats",
+    "gemini-extract",
+    "settings",
+    "limit",
+    "drivelog",
+    "pro"
+  ],
+  "primaryTab": "drivelog",
+  "modulesCfg": {
+    "db": {
+      "name": "drivelog",
+      "version": 1,
+      "stores": [
+        {
+          "name": "entries",
+          "keyPath": "id",
+          "autoIncrement": true,
+          "indexes": [
+            {
+              "name": "date",
+              "keyPath": "date"
+            },
+            {
+              "name": "vehicleId",
+              "keyPath": "vehicleId"
+            },
+            {
+              "name": "type",
+              "keyPath": "type"
+            },
+            {
+              "name": "updatedAt",
+              "keyPath": "updatedAt"
+            }
+          ]
+        },
+        {
+          "name": "vehicles",
+          "keyPath": "id",
+          "autoIncrement": true,
+          "indexes": [
+            {
+              "name": "plate",
+              "keyPath": "plate"
+            },
+            {
+              "name": "updatedAt",
+              "keyPath": "updatedAt"
+            }
+          ]
+        },
+        {
+          "name": "items",
+          "keyPath": "id",
+          "autoIncrement": true,
+          "indexes": [
+            {
+              "name": "name",
+              "keyPath": "name"
+            },
+            {
+              "name": "updatedAt",
+              "keyPath": "updatedAt"
+            }
+          ]
+        }
+      ]
+    },
+    "stats": {
+      "source": "entries",
+      "metrics": [
+        {
+          "key": "count",
+          "label": "Entries logged",
+          "op": "count"
+        },
+        {
+          "key": "total",
+          "label": "Total cost",
+          "op": "sum",
+          "field": "cost"
+        },
+        {
+          "key": "avg",
+          "label": "Avg cost",
+          "op": "avg",
+          "field": "cost"
+        }
+      ],
+      "table": {
+        "title": "By entry type",
+        "columns": [
+          "Type",
+          "Entries",
+          "Total cost"
+        ],
+        "rows": "cat",
+        "groupBy": "type",
+        "sumField": "cost"
+      }
+    },
+    "settings": {
+      "storageKey": "drivelog_ai_key",
+      "providers": [
+        {
+          "id": "gemini",
+          "label": "Gemini",
+          "supported": true
+        },
+        {
+          "id": "openai",
+          "label": "OpenAI",
+          "supported": false
+        },
+        {
+          "id": "anthropic",
+          "label": "Anthropic",
+          "supported": false
+        }
+      ]
+    },
+    "limit": {
+      "prefix": "drivelog_ai_",
+      "max": 3
+    },
+    "drivelog": {
+      "weeklyEntries": 15,
+      "maxVehicles": 3,
+      "freeVehicles": 1
+    }
+  },
+  "ai": {
+    "required": [
+      "items"
+    ],
+    "prompt": "You are an automotive service advisor. Based on the maintenance history below for the current vehicle, predict the next service items, a suggested next-service mileage/date, and a cost range. Use the actual intervals and costs from the history where available; do not invent manufacturer specifications. Respond with JSON only: {\"items\":[{\"name\":\"Oil change\",\"dueMileageKm\":120000,\"costLow\":80,\"costHigh\":140}],\"notes\":\"short note\"}. Return JSON only.",
+    "mock": {
+      "items": [
+        {
+          "name": "Oil change",
+          "dueMileageKm": 120000,
+          "costLow": 80,
+          "costHigh": 140
+        },
+        {
+          "name": "Cabin filter",
+          "dueMileageKm": 120000,
+          "costLow": 30,
+          "costHigh": 60
+        }
+      ],
+      "notes": "Prediction based on your own history; not a manufacturer specification."
+    }
+  },
+  "about": {
+    "name": "DriveLog",
+    "body": "<p>DriveLog is a local-first vehicle maintenance &amp; charging log. Log a service, a charge or an expense in seconds, track cost per 100 km (gas/hybrid) or per kWh (EV), and get an AI prediction of your next service cost from your own history. A simple service reminder uses your odometer and your next-service threshold. No accounts, no servers, no telemetry.</p><h3>AI</h3><p>AI service predictions use a bring-your-own-key model: requests go directly from your browser to the provider you configure (Gemini in v1). We are not in the middle, we do not store your key, and your key is held only for the session.</p><h3>Reminder &amp; prediction</h3><p>The service reminder and the AI prediction are estimates from your own data. They are training/reference aids, not manufacturer specifications or legal advice.</p><h3>Limits</h3><p>Free plan allows up to 15 entries per week, 1 vehicle and 3 AI service predictions per month (soft limits). Pro removes the limits and adds CSV import/export, up to 3 vehicles and a custom service items library.</p><h3>Scope</h3><p>v1 does not include OBD/hardware diagnostics, does not give manufacturer diagnostic advice, does not connect to dealer networks or parts purchases, does not do multi-user or family sharing, is not a mobile native app, does not resell a subscription AI, and does not include finance or loan features.</p>"
+  },
+  "vendorFsrs": false,
+  "vendorPdfjs": false,
+  "buyoutLink": "",
+  "proKey": "drivelog",
+  "proPrice": "$19.99"
+};</script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>
