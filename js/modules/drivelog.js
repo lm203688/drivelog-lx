@@ -94,7 +94,7 @@ export function makeDrivelog(config, ctx) {
     const count = (await listVehicles()).length;
     const cap = isPro() ? maxVehicles : freeVehicles;
     if (count >= cap) {
-      return { ok: false, error: 'Vehicle limit reached (up to ' + cap + ' on this plan).' + (isPro() ? '' : ' More vehicles are available in DriveLog Pro \u2014 coming soon.') };
+      return { ok: false, error: 'Vehicle limit reached (up to ' + cap + ' on this plan).' + (isPro() ? '' : ' More vehicles are available in DriveLog Pro.') };
     }
     const id = await ctx.db.add('vehicles', { plate, model, year, type, serviceIntervalKm: interval, createdAt: nowIso(), updatedAt: nowIso() });
     if (!currentVehicleId()) setCurrentVehicle(id);
@@ -157,7 +157,7 @@ export function makeDrivelog(config, ctx) {
     if (!isFinite(od) || od < 0) return { ok: false, error: 'Enter the odometer reading.' };
     if (!isFinite(cost) || cost < 0) return { ok: false, error: 'Enter a cost of zero or more.' };
     if (!isPro() && !skipLimit && week.remaining() <= 0) {
-      return { ok: false, error: 'Weekly entry limit reached (up to ' + week.max + ' per week). More entries are available in DriveLog Pro \u2014 coming soon.' };
+      return { ok: false, error: 'Weekly entry limit reached (up to ' + week.max + ' per week). More entries are available in DriveLog Pro.' };
     }
     const vid = (rec.vehicleId != null && rec.vehicleId !== undefined) ? Number(rec.vehicleId) : currentVehicleId();
     if (vid == null) return { ok: false, error: 'Add a vehicle profile first.' };
@@ -269,7 +269,7 @@ export function makeDrivelog(config, ctx) {
 
   async function predictService(opts) {
     if (!isPro() && aiLimit.remaining() <= 0) {
-      return { ok: false, error: 'AI service prediction limit reached for this month (up to ' + aiLimit.max + '). Pro removes the limit \u2014 coming soon.' };
+      return { ok: false, error: 'AI service prediction limit reached for this month (up to ' + aiLimit.max + '). Pro removes the limit.' };
     }
     const history = await recentText(730);
     const apiKey = (ctx && ctx.settings && ctx.settings.getKey && ctx.settings.getKey()) || '';
@@ -311,7 +311,7 @@ export function makeDrivelog(config, ctx) {
   }
 
   async function csvImport(text) {
-    if (!isPro()) return { ok: false, error: 'CSV import is a Pro feature \u2014 coming soon.' };
+    if (!isPro()) return { ok: false, error: 'CSV import is a Pro feature.' };
     const rows = parseCsv(text);
     if (!rows.length) return { ok: false, error: 'No valid rows found. Expected columns: type, date, odometer, cost, kwh, location, description.' };
     let n = 0;
@@ -323,7 +323,7 @@ export function makeDrivelog(config, ctx) {
   }
 
   async function csvExport() {
-    if (!isPro()) return { ok: false, error: 'CSV export is a Pro feature \u2014 coming soon.' };
+    if (!isPro()) return { ok: false, error: 'CSV export is a Pro feature.' };
     const text = await csvString();
     const fileName = 'drivelog_' + new Date().toISOString().slice(0, 7) + '.csv';
     if (typeof Blob === 'undefined' || typeof document === 'undefined') return { ok: true, fileName, csv: text };
@@ -344,7 +344,7 @@ export function makeDrivelog(config, ctx) {
     return builtin.concat(custom.map((e) => ({ name: e.name, builtin: false, id: e.id })));
   }
   async function addItem(name) {
-    if (!isPro()) return { ok: false, error: 'Custom service items are a Pro feature \u2014 coming soon.' };
+    if (!isPro()) return { ok: false, error: 'Custom service items are a Pro feature.' };
     const n = String(name || '').trim();
     if (!n) return { ok: false, error: 'Enter a service item name.' };
     const id = await ctx.db.add('items', { name: n, createdAt: nowIso(), updatedAt: nowIso() });
@@ -463,7 +463,7 @@ export function makeDrivelog(config, ctx) {
     const q = (x) => el.querySelector('[data-x="' + x + '"]');
     const show = (t) => { q('status').textContent = t || ''; };
     const showData = (t) => { q('dataStatus').textContent = t || ''; };
-    if (!pro) show('Free: up to ' + week.max + ' entries/week, ' + freeVehicles + ' vehicle, up to ' + aiLimit.max + ' AI predictions/month. ' + (!cfg.buyoutLink ? 'Pro is coming soon.' : 'Upgrade to Pro for no limits.'));
+    if (!pro) show('Free: up to ' + week.max + ' entries/week, ' + freeVehicles + ' vehicle, up to ' + aiLimit.max + ' AI predictions/month. ' + (!cfg.buyoutLink ? '' : 'Upgrade to Pro for no limits.'));
     q('date').value = isoDay();
 
     async function fillYears() {
