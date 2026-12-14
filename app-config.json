@@ -1,6 +1,14 @@
 {
   "name": "DriveLog",
-  "modules": ["db", "stats", "gemini-extract", "settings", "limit", "drivelog", "pro"],
+  "modules": [
+    "db",
+    "stats",
+    "gemini-extract",
+    "settings",
+    "limit",
+    "drivelog",
+    "pro"
+  ],
   "primaryTab": "drivelog",
   "modulesCfg": {
     "db": {
@@ -12,10 +20,22 @@
           "keyPath": "id",
           "autoIncrement": true,
           "indexes": [
-            { "name": "date", "keyPath": "date" },
-            { "name": "vehicleId", "keyPath": "vehicleId" },
-            { "name": "type", "keyPath": "type" },
-            { "name": "updatedAt", "keyPath": "updatedAt" }
+            {
+              "name": "date",
+              "keyPath": "date"
+            },
+            {
+              "name": "vehicleId",
+              "keyPath": "vehicleId"
+            },
+            {
+              "name": "type",
+              "keyPath": "type"
+            },
+            {
+              "name": "updatedAt",
+              "keyPath": "updatedAt"
+            }
           ]
         },
         {
@@ -23,8 +43,14 @@
           "keyPath": "id",
           "autoIncrement": true,
           "indexes": [
-            { "name": "plate", "keyPath": "plate" },
-            { "name": "updatedAt", "keyPath": "updatedAt" }
+            {
+              "name": "plate",
+              "keyPath": "plate"
+            },
+            {
+              "name": "updatedAt",
+              "keyPath": "updatedAt"
+            }
           ]
         },
         {
@@ -32,8 +58,14 @@
           "keyPath": "id",
           "autoIncrement": true,
           "indexes": [
-            { "name": "name", "keyPath": "name" },
-            { "name": "updatedAt", "keyPath": "updatedAt" }
+            {
+              "name": "name",
+              "keyPath": "name"
+            },
+            {
+              "name": "updatedAt",
+              "keyPath": "updatedAt"
+            }
           ]
         }
       ]
@@ -41,30 +73,85 @@
     "stats": {
       "source": "entries",
       "metrics": [
-        { "key": "count", "label": "Entries logged", "op": "count" },
-        { "key": "total", "label": "Total cost", "op": "sum", "field": "cost" },
-        { "key": "avg", "label": "Avg cost", "op": "avg", "field": "cost" }
+        {
+          "key": "count",
+          "label": "Entries logged",
+          "op": "count"
+        },
+        {
+          "key": "total",
+          "label": "Total cost",
+          "op": "sum",
+          "field": "cost"
+        },
+        {
+          "key": "avg",
+          "label": "Avg cost",
+          "op": "avg",
+          "field": "cost"
+        }
       ],
-      "table": { "title": "By entry type", "columns": ["Type", "Entries", "Total cost"], "rows": "cat", "groupBy": "type", "sumField": "cost" }
+      "table": {
+        "title": "By entry type",
+        "columns": [
+          "Type",
+          "Entries",
+          "Total cost"
+        ],
+        "rows": "cat",
+        "groupBy": "type",
+        "sumField": "cost"
+      }
     },
     "settings": {
       "storageKey": "drivelog_ai_key",
       "providers": [
-        { "id": "gemini", "label": "Gemini", "supported": true },
-        { "id": "openai", "label": "OpenAI", "supported": false },
-        { "id": "anthropic", "label": "Anthropic", "supported": false }
+        {
+          "id": "gemini",
+          "label": "Gemini",
+          "supported": true
+        },
+        {
+          "id": "openai",
+          "label": "OpenAI",
+          "supported": false
+        },
+        {
+          "id": "anthropic",
+          "label": "Anthropic",
+          "supported": false
+        }
       ]
     },
-    "limit": { "prefix": "drivelog_ai_", "max": 3 },
-    "drivelog": { "weeklyEntries": 15, "maxVehicles": 3, "freeVehicles": 1 }
+    "limit": {
+      "prefix": "drivelog_ai_",
+      "max": 3
+    },
+    "drivelog": {
+      "weeklyEntries": 15,
+      "maxVehicles": 3,
+      "freeVehicles": 1
+    }
   },
   "ai": {
-    "required": ["items"],
+    "required": [
+      "items"
+    ],
     "prompt": "You are an automotive service advisor. Based on the maintenance history below for the current vehicle, predict the next service items, a suggested next-service mileage/date, and a cost range. Use the actual intervals and costs from the history where available; do not invent manufacturer specifications. Respond with JSON only: {\"items\":[{\"name\":\"Oil change\",\"dueMileageKm\":120000,\"costLow\":80,\"costHigh\":140}],\"notes\":\"short note\"}. Return JSON only.",
     "mock": {
       "items": [
-        { "name": "Oil change", "dueMileageKm": 120000, "costLow": 80, "costHigh": 140 },
-        { "name": "Cabin filter", "dueMileageKm": 120000, "costLow": 30, "costHigh": 60 }
+        {
+          "name": "Oil change",
+          "dueMileageKm": 120000,
+          "costLow": 80,
+          "costHigh": 140
+        },
+        {
+          "name": "Cabin filter",
+          "dueMileageKm": 120000,
+          "costLow": 30,
+          "costHigh": 60
+        }
       ],
       "notes": "Prediction based on your own history; not a manufacturer specification."
     }
@@ -75,7 +162,7 @@
   },
   "vendorFsrs": false,
   "vendorPdfjs": false,
-  "buyoutLink": "",
+  "buyoutLink": "https://snapmark-t3-checkout.pages.dev/?priceId=pri_01m9tf8r5haykewcbv78ek77hw",
   "proKey": "drivelog",
-  "proPrice": "$19.99"
+  "proPrice": "19.99"
 }
